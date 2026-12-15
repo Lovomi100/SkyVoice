@@ -2,7 +2,7 @@
 
 Mit **F13** startest du den Sprachmodus von ChatGPT Skydive aus jeder App. Ein zweiter Druck beendet die Sitzung und kann laufende Aufgaben abbrechen. SkyVoice ist ein unabhängiges Hilfsprogramm.
 
-**[SkyVoice 1.2 für Apple Silicon herunterladen](https://github.com/Lovomi100/SkyVoice/raw/refs/heads/main/SkyVoice-1.2-macOS-arm64.zip)** · [Alle Versionen](https://github.com/Lovomi100/SkyVoice/releases)
+**[SkyVoice 1.2 als DMG herunterladen](https://raw.githubusercontent.com/Lovomi100/SkyVoice/main/SkyVoice-1.2-macOS-arm64.dmg)** · [ZIP als Alternative](https://raw.githubusercontent.com/Lovomi100/SkyVoice/main/SkyVoice-1.2-macOS-arm64.zip) · [Alle Versionen](https://github.com/Lovomi100/SkyVoice/releases)
 
 ## Voraussetzungen
 
@@ -10,7 +10,7 @@ Du brauchst einen Mac mit Apple Silicon, macOS 26 oder neuer und die ChatGPT-App
 
 ## Einrichtung
 
-1. Entpacke die ZIP-Datei und verschiebe SkyVoice.app nach Programme.
+1. Öffne die DMG und ziehe SkyVoice.app auf „Programme“. Wirf das Volume anschließend aus. Bei der ZIP-Datei entpackst du das Archiv und verschiebst die App nach Programme.
 2. Öffne SkyVoice. Die App ist lokal signiert und nicht von Apple notarisiert. macOS kann den Start blockieren. Alternativ kannst du den Quellcode prüfen und die App selbst bauen.
 3. Erlaube SkyVoice unter **Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen** den Zugriff. Diese Berechtigung ermöglicht die Steuerung von Mac-Oberflächen. SkyVoice verwendet sie für das Skydive-Menü.
 4. Drücke F13 und warte, bis Skydive zuhört. Drücke nochmals F13 zum Beenden. Hat deine Tastatur kein F13, wähle im Menüleistensymbol unter **Taste auswählen** eine freie Funktionstaste.

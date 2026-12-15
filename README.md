@@ -2,7 +2,7 @@
 
 Mit **F13** startest du den Sprachmodus von ChatGPT Skydive aus jeder App. Ein zweiter Druck beendet die Sitzung und kann laufende Aufgaben abbrechen. SkyVoice ist ein unabhängiges Hilfsprogramm.
 
-**[SkyVoice 1.1 für Apple Silicon herunterladen](https://github.com/Lovomi100/SkyVoice/releases/download/v1.1/SkyVoice-1.1-macOS-arm64.zip)** · [Alle Versionen](https://github.com/Lovomi100/SkyVoice/releases)
+**[SkyVoice 1.1 für Apple Silicon herunterladen](https://github.com/Lovomi100/SkyVoice/raw/refs/heads/main/SkyVoice-1.1-macOS-arm64.zip)** · [Alle Versionen](https://github.com/Lovomi100/SkyVoice/releases)
 
 ## Voraussetzungen
 

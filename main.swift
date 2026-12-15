@@ -35,12 +35,23 @@ func mode(_ m:[String:AXUIElement])->Mode {
     if m["Start Voice"] != nil {return .off}
     return .unknown
 }
+struct Countdown {
+    var end:Date?
+    mutating func expired(now:Date, minutes:Int, active:Bool, idle:Bool)->Bool {
+        if minutes <= 0 || idle {end=nil;return false}
+        guard active else {return false}
+        if end == nil {end=now.addingTimeInterval(Double(minutes*60))}
+        return now >= end!
+    }
+}
 class Sky:NSObject,NSApplicationDelegate,NSMenuDelegate {
     var status:NSStatusItem!
     var hot:EventHotKeyRef?
     var number=prefs.integer(forKey:"key")
-    var mins=prefs.integer(forKey:"minutes")
-    var deadline:Date?
+    var mins=(prefs.object(forKey:"minutes") as? Int) ?? 5
+    var clock=Countdown()
+    var retryAfter=Date.distantPast
+    var deadline:Date? {get {clock.end} set {clock.end=newValue}}
     var needsHide=false, retried=false
     var busy=false, issue="", last="", registered=false
     var started=Date.distantPast
@@ -61,7 +72,8 @@ class Sky:NSObject,NSApplicationDelegate,NSMenuDelegate {
         bind(number)
         refresh()
         if !AXIsProcessTrusted() || !registered {settings()}
-        Timer.scheduledTimer(withTimeInterval:1.5,repeats:true){_ in self.refresh()}
+        let timer=Timer(timeInterval:1,repeats:true){_ in self.refresh()}
+        RunLoop.main.add(timer,forMode:.common)
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool {settings();return true}
     func applicationWillTerminate(_ n:Notification){if let h=hot {UnregisterEventHotKey(h)}}
@@ -79,12 +91,22 @@ class Sky:NSObject,NSApplicationDelegate,NSMenuDelegate {
         if !registered {bind(number)}
         let allowed=AXIsProcessTrusted()
         if !busy {
-            if let app=running(){known=allowed ? mode(session(app)) : .unknown} else {known = .off}
-            if known == .off {deadline=nil}
-            if let d=deadline,Date()>=d,known == .on {deadline=nil;toggle();return}
+            let app=running()
+            let m=allowed ? app.map(session) ?? [:] : [:]
+            known=app == nil ? .off : mode(m)
+            let active=known == .on
+            let idle=known == .off
+            let now=Date()
+            if clock.expired(now:now,minutes:mins,active:active,idle:idle),now>=retryAfter {
+                retryAfter=now.addingTimeInterval(2)
+                let ok=press(m,"Stop Voice")
+                if !ok && issue.isEmpty {issue="Abschalten fehlgeschlagen. Bitte Skydive prüfen.";NSSound.beep()}
+                if ok {last="Timer abgelaufen · Zuhören gestoppt"}
+            }
         }
         let info = !allowed ? "Bedienungshilfen erforderlich" : busy ? "Schalte um …" : known == .on ? "Sprachmodus aktiv" : known == .off ? "Sprachmodus aus" : "Skydive-Status unbekannt"
-        let text="F\(number) \(registered ? "verbunden" : "nicht verbunden") · "+info
+        let count=deadline.map{String(format:"%d:%02d",max(0,Int(ceil($0.timeIntervalSinceNow)))/60,max(0,Int(ceil($0.timeIntervalSinceNow)))%60)}
+        let text="F\(number) \(registered ? "verbunden" : "nicht verbunden") · "+info+" · "+(count ?? (mins>0 ? "\(mins) Min." : "Timer aus"))
         let image=NSImage(systemSymbolName: known == .on ? "waveform.circle.fill" : (!allowed || !registered || !issue.isEmpty || known == .unknown ? "exclamationmark.triangle" : "mic.slash"),accessibilityDescription:"SkyVoice")
         status.button?.image=image
         status.button?.contentTintColor=known == .on ? .systemOrange : nil
@@ -153,7 +175,7 @@ class Sky:NSObject,NSApplicationDelegate,NSMenuDelegate {
             let m=running().map(session) ?? [:]
             if mode(m)==(on ? Mode.on : Mode.off) || (!on && running()==nil){
                 if !on && self.needsHide && m["Hide Composer"] != nil {_=press(m,"Hide Composer")}
-                self.deadline=on && self.mins>0 ? Date().addingTimeInterval(Double(self.mins*60)) : nil
+                if on && self.mins>0 {self.deadline=Date().addingTimeInterval(Double(self.mins*60))}
                 self.last="Zuletzt "+(on ? "eingeschaltet" : "ausgeschaltet")+" · \(Int(Date().timeIntervalSince(self.started)*1000)) ms"
                 self.busy=false;self.refresh()
             } else if on && mode(m) == .off && !self.retried && Date().timeIntervalSince(self.started)>1.35, let app=running() {
@@ -173,7 +195,7 @@ class Sky:NSObject,NSApplicationDelegate,NSMenuDelegate {
         _=add(menu,known == .on ? "Sitzung beenden" : "Sprachmodus starten",#selector(toggle))
         let sub=NSMenu();add(menu,"Taste auswählen",nil).submenu=sub
         for n in keys.keys.sorted(){_=add(sub,"F\(n)",#selector(changeKey(_:)),n,n==number)}
-        let times=NSMenu();add(menu,"Abschalttimer",nil).submenu=times
+        let times=NSMenu();add(menu,"Mikrofon-Timer",nil).submenu=times
         for t in [0,5,10,15,30]{_=add(times,t==0 ? "Aus" : "\(t) Minuten",#selector(changeTime(_:)),t,t==mins)}
         _=add(menu,"Bei Anmeldung starten",#selector(login),0,SMAppService.mainApp.status == .enabled)
         _=add(menu,"Status und Einrichtung",#selector(settings))

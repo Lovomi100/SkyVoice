@@ -9,4 +9,4 @@ cp -X Info.plist "$app/Contents/"
 swiftc -target arm64-apple-macosx26.0 -swift-version 5 -O -module-cache-path "$tmp/cache" main.swift -o "$app/Contents/MacOS/SkyVoice"
 codesign -fs - "$app"
 codesign --verify --strict "$app"
-ditto -c -k --norsrc --noextattr --keepParent "$app" SkyVoice-1.1-macOS-arm64.zip
+ditto -c -k --norsrc --noextattr --keepParent "$app" SkyVoice-1.2-macOS-arm64.zip
